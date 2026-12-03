@@ -337,6 +337,11 @@ class Fluster:
                 if decoder.codec != test_suite.codec:
                     continue
                 if test_suite.test_method == TestMethod.PIXEL and decoder.is_reference:
+                    if ctx.decoders_names:
+                        print(
+                            f"Skipping reference decoder {decoder.name} on test suite {test_suite.name}: "
+                            "pixel comparison test suites use it as the reference for the other decoders"
+                        )
                     continue
                 test_suite_res = test_suite.run(
                     ctx.to_test_suite_context(
