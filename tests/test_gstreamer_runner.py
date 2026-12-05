@@ -39,6 +39,7 @@ from fluster.gstreamer import SUBPROCESS_TIMEOUT_GRACE, run_pipeline
 from fluster.gstreamer.gst_ctypes import (
     GST_CLOCK_TIME_NONE,
     GST_CORE_ERROR_MISSING_PLUGIN,
+    GST_FLOW_NOT_LINKED,
     GST_FLOW_NOT_NEGOTIATED,
     GST_MESSAGE_ELEMENT,
     GST_MESSAGE_EOS,
@@ -463,6 +464,12 @@ class TestNotSupportedMapping(unittest.TestCase):
     def test_not_negotiated_stream_error_is_not_supported(self) -> None:
         # GST_ELEMENT_FLOW_ERROR posts GST_STREAM_ERROR_FAILED (1) with the flow return in its details.
         error = GstMessageError(STREAM_ERROR_QUARK, 1, "Internal data stream error.", "", GST_FLOW_NOT_NEGOTIATED)
+        runner = make_runner(FakeGst(msg_type=GST_MESSAGE_ERROR, error=error))
+        self.assertEqual(handle(runner), ExitCode.NOT_SUPPORTED)
+
+    def test_not_linked_stream_error_is_not_supported(self) -> None:
+        # A parsebin pad whose caps the decoder refuses is left unlinked.
+        error = GstMessageError(STREAM_ERROR_QUARK, 1, "Internal data stream error.", "", GST_FLOW_NOT_LINKED)
         runner = make_runner(FakeGst(msg_type=GST_MESSAGE_ERROR, error=error))
         self.assertEqual(handle(runner), ExitCode.NOT_SUPPORTED)
 

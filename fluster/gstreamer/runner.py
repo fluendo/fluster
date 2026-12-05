@@ -60,6 +60,7 @@ from typing import Optional
 from fluster.gstreamer.gst_ctypes import (
     GST_CLOCK_TIME_NONE,
     GST_CORE_ERROR_MISSING_PLUGIN,
+    GST_FLOW_NOT_LINKED,
     GST_FLOW_NOT_NEGOTIATED,
     GST_MESSAGE_ANY,
     GST_MESSAGE_ELEMENT,
@@ -117,7 +118,9 @@ class GStreamerRunner:
 
         if error.domain == self.gst.stream_error_quark():
             # No element accepted the stream's caps, e.g. a bit depth or chroma format the decoder lacks.
-            if error.flow_return == GST_FLOW_NOT_NEGOTIATED:
+            # When the stream comes out of a parsebin/decodebin pad, the link to the decoder is refused
+            # instead and the parser stops with not-linked.
+            if error.flow_return in (GST_FLOW_NOT_NEGOTIATED, GST_FLOW_NOT_LINKED):
                 return True
             return error.code in (GST_STREAM_ERROR_CODEC_NOT_FOUND, GST_STREAM_ERROR_NOT_IMPLEMENTED)
 
